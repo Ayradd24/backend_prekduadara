@@ -180,3 +180,17 @@ INSERT IGNORE INTO market_trend_settings (
 ) VALUES (
     1, 'auto', TRUE, 4, 'Deteksi tren pasar mahasiswa Malang secara otomatis oleh Gemini AI'
 );
+
+-- 9. Tabel OTP Verifications (Verifikasi Email Sign Up & Reset Password Admin/Kasir via Gmail)
+CREATE TABLE IF NOT EXISTS otp_verifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(100) NOT NULL,
+    otp_code VARCHAR(6) NOT NULL,
+    type VARCHAR(50) NOT NULL,
+    target_data TEXT NULL,
+    expires_at DATETIME NOT NULL,
+    is_used BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_email_type (email, type),
+    INDEX idx_expires (expires_at)
+);
