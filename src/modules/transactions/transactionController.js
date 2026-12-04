@@ -96,10 +96,10 @@ const TRANSACTION_SELECT_SQL = `
     t.total,
     t.total as total_amount,
     t.total as totalAmount,
-    t.cash_received,
-    t.change_amount,
-    t.cash_received as cashReceived,
-    t.change_amount as changeAmount,
+    COALESCE(t.cash_received, CASE WHEN UPPER(t.payment_method) LIKE '%TUNAI%' THEN t.total ELSE NULL END) as cash_received,
+    COALESCE(t.change_amount, CASE WHEN UPPER(t.payment_method) LIKE '%TUNAI%' THEN 0 ELSE NULL END) as change_amount,
+    COALESCE(t.cash_received, CASE WHEN UPPER(t.payment_method) LIKE '%TUNAI%' THEN t.total ELSE NULL END) as cashReceived,
+    COALESCE(t.change_amount, CASE WHEN UPPER(t.payment_method) LIKE '%TUNAI%' THEN 0 ELSE NULL END) as changeAmount,
     t.payment_method as payment_method,
     t.payment_method as paymentMethod,
     t.notes,
@@ -284,14 +284,15 @@ async function createTransaction(req, res) {
         ? Number(rawSubtotal)
         : NaN;
 
-    const computedItemsSubtotal = Array.isArray(items) && items.length > 0
-      ? items.reduce((sum, item) => {
-          const qty = Number(item.quantity) || 1;
-          const price = Number(item.price) || 0;
-          const sub = Number(item.subtotal) || price * qty;
-          return sum + sub;
-        }, 0)
-      : 0;
+    const computedItemsSubtotal =
+      Array.isArray(items) && items.length > 0
+        ? items.reduce((sum, item) => {
+            const qty = Number(item.quantity) || 1;
+            const price = Number(item.price) || 0;
+            const sub = Number(item.subtotal) || price * qty;
+            return sum + sub;
+          }, 0)
+        : 0;
 
     const subtotal =
       Number.isFinite(parsedSubtotal) && parsedSubtotal >= 0
@@ -301,37 +302,39 @@ async function createTransaction(req, res) {
           : Math.max(0, totalAmount - packagingFee - roundingAmount);
 
     const cleanPaymentMethod = String(paymentMethod).trim();
-    const isQris = cleanPaymentMethod.toUpperCase().includes('QRIS');
+    const isTunai = cleanPaymentMethod.toUpperCase().includes('TUNAI');
+
+    // Hitung / siapkan uang tunai yang diterima dan kembalian (mendukung alias bayar/kembalian dari origin/main & cash_received/amount_paid)
     const rawCashReceived =
       body.cash_received ??
       body.amount_paid ??
       body.cashReceived ??
-      body.amountPaid;
+      body.amountPaid ??
+      body.bayar;
     const rawChangeAmount =
       body.change_amount ??
       body.changeAmount ??
-      body.change;
+      body.change ??
+      body.kembalian;
 
-    let cashReceived;
-    let changeAmount;
-    if (isQris) {
-      cashReceived = totalAmount;
-      changeAmount = 0;
-    } else {
+    let finalCashReceived = null;
+    let finalChangeAmount = null;
+    if (isTunai) {
       const parsedCash =
         rawCashReceived !== undefined && rawCashReceived !== null && rawCashReceived !== ''
           ? Number(rawCashReceived)
           : NaN;
-      cashReceived = Number.isFinite(parsedCash) && parsedCash >= 0 ? parsedCash : totalAmount;
+      finalCashReceived =
+        Number.isFinite(parsedCash) && parsedCash >= 0 ? Math.round(parsedCash) : totalAmount;
 
       const parsedChange =
         rawChangeAmount !== undefined && rawChangeAmount !== null && rawChangeAmount !== ''
           ? Number(rawChangeAmount)
           : NaN;
-      changeAmount =
+      finalChangeAmount =
         Number.isFinite(parsedChange) && parsedChange >= 0
-          ? parsedChange
-          : Math.max(0, cashReceived - totalAmount);
+          ? Math.round(parsedChange)
+          : Math.max(0, finalCashReceived - totalAmount);
     }
 
     const now = new Date();
@@ -375,8 +378,8 @@ async function createTransaction(req, res) {
         packagingFee,
         roundingAmount,
         totalAmount,
-        cashReceived,
-        changeAmount,
+        finalCashReceived,
+        finalChangeAmount,
         cleanPaymentMethod,
         notes,
         'Selesai',
@@ -469,10 +472,10 @@ async function createTransaction(req, res) {
         total: totalAmount,
         total_amount: totalAmount,
         totalAmount,
-        cash_received: cashReceived,
-        change_amount: changeAmount,
-        cashReceived,
-        changeAmount,
+        cash_received: finalCashReceived,
+        change_amount: finalChangeAmount,
+        cashReceived: finalCashReceived,
+        changeAmount: finalChangeAmount,
         payment_method: cleanPaymentMethod,
         paymentMethod: cleanPaymentMethod,
         notes,

@@ -84,9 +84,9 @@ CREATE TABLE IF NOT EXISTS transaction_items (
 -- SEED DATA AWAL (Data Dummy untuk Pengujian)
 -- ========================================================
 
--- Akun Login Web Admin
+-- Akun Login Web Admin (default password: admin123, sudah di-hash bcrypt)
 INSERT IGNORE INTO users (id, name, email, password, role) VALUES
-(1, 'Admin', 'admin@gmail.com', 'admin123', 'owner');
+(1, 'Admin', 'admin@gmail.com', '$2b$10$8RJxelWm9Iu/APPq6711IuP3Ajg4uOrEVtbxGQgO1X4HHSSp1GqZ2', 'owner');
 
 -- Daftar Staf Kasir POS (3 Kasir: Rian, Siti, Budi)
 INSERT IGNORE INTO kasir (id, cashier_code, name, role_title, shift, status_live, is_active) VALUES
@@ -184,4 +184,18 @@ INSERT IGNORE INTO market_trend_settings (
     id, active_trend, auto_detect_cycle, target_safe_days, notes
 ) VALUES (
     1, 'auto', TRUE, 4, 'Deteksi tren pasar mahasiswa Malang secara otomatis oleh Gemini AI'
+);
+
+-- 9. Tabel OTP Verifications (Verifikasi Email Sign Up & Reset Password Admin/Kasir via Gmail)
+CREATE TABLE IF NOT EXISTS otp_verifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(100) NOT NULL,
+    otp_code VARCHAR(6) NOT NULL,
+    type VARCHAR(50) NOT NULL,
+    target_data TEXT NULL,
+    expires_at DATETIME NOT NULL,
+    is_used BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_email_type (email, type),
+    INDEX idx_expires (expires_at)
 );
