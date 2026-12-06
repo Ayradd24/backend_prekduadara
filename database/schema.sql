@@ -140,6 +140,7 @@ CREATE TABLE IF NOT EXISTS store_settings (
     jam_tutup_weekday VARCHAR(20) DEFAULT '22:00 WIB',
     jam_buka_weekend VARCHAR(20) DEFAULT '09:00 WIB',
     jam_tutup_weekend VARCHAR(20) DEFAULT '23:00 WIB',
+    active_days VARCHAR(100) NOT NULL DEFAULT '1,2,3,4,5,6,7',
     auto_close_kasir BOOLEAN DEFAULT FALSE,
     istirahat_sore BOOLEAN DEFAULT FALSE,
     pajak_persen VARCHAR(10) DEFAULT '0',
@@ -161,14 +162,14 @@ CREATE TABLE IF NOT EXISTS store_settings (
 
 INSERT IGNORE INTO store_settings (
     id, nama_warung, slogan, alamat, whatsapp, email_resto, nib,
-    jam_buka_weekday, jam_tutup_weekday, jam_buka_weekend, jam_tutup_weekend,
+    jam_buka_weekday, jam_tutup_weekday, jam_buka_weekend, jam_tutup_weekend, active_days,
     auto_close_kasir, istirahat_sore, pajak_persen, pajak_tipe, biaya_kemasan, aturan_pembulatan,
     cetak_logo, cetak_alamat, nomor_antrian_besar, kode_qris_dinamis, pesan_footer, auto_print_lunas,
     channel_tunai, channel_qris, channel_edc, channel_ojol
 ) VALUES (
     1, 'Ayam Geprek PrekDuaDara - Cabang', 'Spesial Ayam Geprek Cobek & Sambal Uleg Asli',
     'samping gerbang um/matos', '0812*********', 'halo.cabang@prekduadara.id', '9120003491824',
-    '09:30 WIB', '22:00 WIB', '09:00 WIB', '23:00 WIB',
+    '09:30 WIB', '22:00 WIB', '09:00 WIB', '23:00 WIB', '1,2,3,4,5,6,7',
     FALSE, FALSE, '0', 'termasuk', '2.000', 'Kelipatan Rp 500 terdekat',
     TRUE, TRUE, TRUE, TRUE, 'Matur nuwun sampun mampir! Pedasnya bikin nagih. Follow IG @prekduadara.id', TRUE,
     TRUE, TRUE, TRUE, TRUE
