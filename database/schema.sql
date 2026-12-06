@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS products (
 CREATE TABLE IF NOT EXISTS stocks (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
+    category VARCHAR(100) NOT NULL DEFAULT 'Bumbu & Sambal',
     stock DECIMAL(10,2) NOT NULL DEFAULT 0,
     unit VARCHAR(20) NOT NULL,
     min_stock DECIMAL(10,2) NOT NULL DEFAULT 0,
@@ -108,22 +109,22 @@ INSERT IGNORE INTO products (id, name, description, price, category, image, sort
 (7, 'Jamur Krispi', 'Jamur tiram goreng tepung gurih dan renyah', 7000, 'Tambahan', 'assets/images/jamur_krispi.jpg', 7);
 
 -- Stok Bahan Baku Default (15 Bahan Baku)
-INSERT IGNORE INTO stocks (id, name, stock, unit, min_stock, status) VALUES
-(1, 'Ayam Potong', 24.00, 'kg', 10.00, 'Aman'),
-(2, 'Minyak Goreng', 5.00, 'liter', 8.00, 'Menipis'),
-(3, 'Cabai Rawit', 2.00, 'kg', 5.00, 'Kritis'),
-(4, 'Beras', 50.00, 'kg', 20.00, 'Aman'),
-(5, 'Tepung Bumbu', 15.00, 'kg', 5.00, 'Aman'),
-(6, 'Keju Mozzarella', 5.00, 'kg', 2.00, 'Aman'),
-(7, 'Tahu & Tempe', 60.00, 'pcs', 20.00, 'Aman'),
-(8, 'Telur Ayam', 10.00, 'kg', 3.00, 'Aman'),
-(9, 'Jamur Tiram', 8.00, 'kg', 3.00, 'Aman'),
-(10, 'Teh & Gula Pasir', 10.00, 'kg', 3.00, 'Aman'),
-(11, 'Kemasan Box & Cup', 200.00, 'pcs', 50.00, 'Aman'),
-(12, 'Bawang Merah & Putih', 12.00, 'kg', 4.00, 'Aman'),
-(13, 'Cabai Hijau', 6.00, 'kg', 2.00, 'Aman'),
-(14, 'Tomat', 8.00, 'kg', 3.00, 'Aman'),
-(15, 'Serai & Daun Jeruk', 4.00, 'kg', 1.50, 'Aman');
+INSERT IGNORE INTO stocks (id, name, category, stock, unit, min_stock, status) VALUES
+(1, 'Ayam Potong', 'Protein & Unggas', 24.00, 'kg', 10.00, 'Aman'),
+(2, 'Minyak Goreng', 'Tepung & Minyak', 5.00, 'liter', 8.00, 'Menipis'),
+(3, 'Cabai Rawit', 'Bumbu & Sambal', 2.00, 'kg', 5.00, 'Kritis'),
+(4, 'Beras', 'Tepung & Minyak', 50.00, 'kg', 20.00, 'Aman'),
+(5, 'Tepung Bumbu', 'Tepung & Minyak', 15.00, 'kg', 5.00, 'Aman'),
+(6, 'Keju Mozzarella', 'Minuman & Pelengkap', 5.00, 'kg', 2.00, 'Aman'),
+(7, 'Tahu & Tempe', 'Protein & Unggas', 60.00, 'pcs', 20.00, 'Aman'),
+(8, 'Telur Ayam', 'Protein & Unggas', 10.00, 'kg', 3.00, 'Aman'),
+(9, 'Jamur Tiram', 'Protein & Unggas', 8.00, 'kg', 3.00, 'Aman'),
+(10, 'Teh & Gula Pasir', 'Minuman & Pelengkap', 10.00, 'kg', 3.00, 'Aman'),
+(11, 'Kemasan Box & Cup', 'Kemasan / Box', 200.00, 'pcs', 50.00, 'Aman'),
+(12, 'Bawang Merah & Putih', 'Bumbu & Sambal', 12.00, 'kg', 4.00, 'Aman'),
+(13, 'Cabai Hijau', 'Bumbu & Sambal', 6.00, 'kg', 2.00, 'Aman'),
+(14, 'Tomat', 'Bumbu & Sambal', 8.00, 'kg', 3.00, 'Aman'),
+(15, 'Serai & Daun Jeruk', 'Bumbu & Sambal', 4.00, 'kg', 1.50, 'Aman');
 
 
 -- 7. Tabel Store Settings (Pengaturan & Konfigurasi Toko PrekDuaDara)

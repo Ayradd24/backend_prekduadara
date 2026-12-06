@@ -89,6 +89,7 @@ async function runAutoMigrations() {
       CREATE TABLE IF NOT EXISTS stocks (
         id INT AUTO_INCREMENT PRIMARY KEY,
         name VARCHAR(150) NOT NULL,
+        category VARCHAR(100) NOT NULL DEFAULT 'Bumbu & Sambal',
         stock DECIMAL(10,2) NOT NULL DEFAULT 0,
         unit VARCHAR(20) NOT NULL,
         min_stock DECIMAL(10,2) NOT NULL DEFAULT 0,
@@ -254,6 +255,28 @@ async function runAutoMigrations() {
       'sambal',
       'ALTER TABLE transaction_items ADD COLUMN sambal VARCHAR(50) NULL DEFAULT NULL AFTER product_name'
     );
+
+    const [stockCategoryCols] = await pool.query("SHOW COLUMNS FROM `stocks` LIKE 'category'");
+    if (stockCategoryCols.length === 0) {
+      await pool.query(
+        "ALTER TABLE stocks ADD COLUMN category VARCHAR(100) NOT NULL DEFAULT 'Bumbu & Sambal' AFTER name"
+      );
+      console.log("   ➕ Kolom 'stocks.category' ditambahkan.");
+      await pool.query(`
+        UPDATE stocks SET category = CASE
+          WHEN LOWER(name) REGEXP 'ayam|telur|tahu|tempe|jamur|daging|ikan|bebek' THEN 'Protein & Unggas'
+          WHEN LOWER(name) REGEXP 'minyak|tepung|beras' THEN 'Tepung & Minyak'
+          WHEN LOWER(name) REGEXP 'teh|gula|kopi|susu|sirup|keju|mozzarella|minum|pelengkap' THEN 'Minuman & Pelengkap'
+          WHEN LOWER(name) REGEXP 'kemasan|box|cup|plastik|sedotan|kertas|sendok|bungkus' THEN 'Kemasan / Box'
+          ELSE 'Bumbu & Sambal'
+        END
+      `);
+    } else if (String(stockCategoryCols[0].Type || '').toLowerCase().startsWith('enum')) {
+      await pool.query(
+        "ALTER TABLE stocks MODIFY COLUMN category VARCHAR(100) NOT NULL DEFAULT 'Bumbu & Sambal'"
+      );
+      console.log("   🔄 Kolom 'stocks.category' diperbarui ke VARCHAR(100).");
+    }
 
     console.log('✅ Auto-migration database selesai (seluruh tabel & kolom sinkron).');
     return true;
